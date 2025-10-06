@@ -2,7 +2,7 @@
 
 import path from "node:path";
 import { readFile } from "node:fs/promises";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const runtimeModuleUrl = new URL("./iovm.js", import.meta.url);
 
@@ -79,9 +79,7 @@ async function ensureEnvironment() {
         const targetUrl = resolveResourceUrl(resource);
 
         if (targetUrl.protocol === "file:") {
-          const filePath = targetUrl.pathname
-            ? decodeURIComponent(targetUrl.pathname)
-            : targetUrl.href;
+          const filePath = fileURLToPath(targetUrl);
           const data = await readFile(filePath);
           return new Response(data, {
             status: 200,
