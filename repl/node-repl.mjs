@@ -82,7 +82,10 @@ globalThisRef.fetch = async function (resource, init) {
   if (targetUrl.protocol === "file:") {
     const filePath = fileURLToPath(targetUrl);
     const data = await readFile(filePath);
-    const responseInit = { status: 200, headers: { "content-type": "application/wasm" } };
+    const responseInit = {
+      status: 200,
+      headers: { "content-type": "application/wasm" },
+    };
     return new Response(data, responseInit);
   }
 
@@ -94,7 +97,7 @@ globalThisRef.fetch = async function (resource, init) {
 };
 
 class NodeRepl extends Base {
-  initPrototype () {
+  initPrototype() {
     this.newSlot("loader", null);
     this.newSlot("wasmModule", null);
     this.newSlot("ioState", null);
@@ -106,21 +109,26 @@ class NodeRepl extends Base {
     this.newSlot("prompt", "io> ");
   }
 
-  init () {
+  init() {
     super.init();
     this.setHistory(ReplHistory.clone());
     this.setCurrentOutput([]);
     this.setCurrentError([]);
   }
 
-  async start () {
+  async start() {
     await this.loadWasmModule();
     this.setupReadline();
-    console.log("Io WASM REPL ready. Type Io code and press Enter. Use :quit to exit.");
+    console.log(
+      "Io Language - Copyright (c) 2002, 2003 Steve Dekorte. All rights reserved."
+    );
+    console.log(
+      "Repl - Copyright (c) 2025-present Pouya Kary. All rights reserved.\n"
+    );
     this.rl().prompt();
   }
 
-  async loadWasmModule () {
+  async loadWasmModule() {
     const loader = WasmLoader.shared();
     loader.setPath(moduleUrl.href);
     loader.setDelegate(this);
@@ -143,7 +151,7 @@ class NodeRepl extends Base {
     });
   }
 
-  onWasmLoaded () {
+  onWasmLoaded() {
     this.setWasmModule(this.loader().module());
     this.resetIoState();
     if (this._loadResolve) {
@@ -151,7 +159,7 @@ class NodeRepl extends Base {
     }
   }
 
-  onStandardOutput (text) {
+  onStandardOutput(text) {
     const message = Array.isArray(text) ? text.join(" ") : String(text);
     if (this.isEvaling() && this.currentOutput()) {
       this.currentOutput().push(message);
@@ -160,7 +168,7 @@ class NodeRepl extends Base {
     }
   }
 
-  onStandardError (text) {
+  onStandardError(text) {
     const message = Array.isArray(text) ? text.join(" ") : String(text);
     if (this.isEvaling() && this.currentError()) {
       this.currentError().push(message);
@@ -169,7 +177,7 @@ class NodeRepl extends Base {
     }
   }
 
-  setupReadline () {
+  setupReadline() {
     const rl = createInterface({
       input: process.stdin,
       output: process.stdout,
@@ -215,15 +223,15 @@ class NodeRepl extends Base {
     this.setRl(rl);
   }
 
-  wasm () {
+  wasm() {
     return this.wasmModule();
   }
 
-  resetIoState () {
+  resetIoState() {
     this.setIoState(this.newIoState());
   }
 
-  newIoState () {
+  newIoState() {
     this.cleanup();
     const wasmInstance = this.wasm();
     const state = wasmInstance._IoState_new();
@@ -231,7 +239,7 @@ class NodeRepl extends Base {
     return state;
   }
 
-  cleanup () {
+  cleanup() {
     const wasmInstance = this.wasm();
     const ioState = this.ioState();
     if (wasmInstance && ioState) {
@@ -240,7 +248,7 @@ class NodeRepl extends Base {
     }
   }
 
-  eval (ioCode) {
+  eval(ioCode) {
     this.setCurrentOutput([]);
     this.setCurrentError([]);
     this.setIsEvaling(true);
@@ -252,7 +260,12 @@ class NodeRepl extends Base {
       const codePointer = wasmInstance.allocateUTF8(ioCode);
       const labelPointer = wasmInstance.allocateUTF8("repl");
 
-      wasmInstance._IoState_on_doCString_withLabel_andPrintResult(ioState, lobby, codePointer, labelPointer);
+      wasmInstance._IoState_on_doCString_withLabel_andPrintResult(
+        ioState,
+        lobby,
+        codePointer,
+        labelPointer
+      );
 
       wasmInstance._free(codePointer);
       wasmInstance._free(labelPointer);
@@ -264,7 +277,7 @@ class NodeRepl extends Base {
     }
   }
 
-  flushBuffers () {
+  flushBuffers() {
     const outputs = this.currentOutput();
     const errors = this.currentError();
 
