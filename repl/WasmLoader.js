@@ -76,8 +76,25 @@
 
   onFetchWasmBuffer (arrayBuffer) {
     //this.debugLog(this.type() + " onFetchBuffer ")
-    //const s =  String.fromCharCode.apply(null, new Uint16Array(arrayBuffer));
-    const s = btoa(arrayBuffer);
+    let s = null
+    if (typeof btoa === "function") {
+      const view = new Uint8Array(arrayBuffer)
+      let binary = ""
+      const chunkSize = 0x8000
+      for (let i = 0; i < view.length; i += chunkSize) {
+        const chunk = view.subarray(i, i + chunkSize)
+        binary += String.fromCharCode.apply(null, chunk)
+      }
+      s = btoa(binary)
+    } else if (typeof Buffer !== "undefined") {
+      s = Buffer.from(arrayBuffer).toString("base64")
+    }
+
+    if (s === null) {
+      // fallback to empty string if encoding not available
+      s = ""
+    }
+
     const hash = this.hashOfString(s)
     //this.debugLog("hash of wasm buffer: " + hash)
     this.setWasmHash(hash)
@@ -93,7 +110,9 @@
 
   debugLog (s) {
     console.log(s)
-    alert(s)
+    if (this.isInBrowser() && typeof alert !== "undefined") {
+      alert(s)
+    }
   }
 
 }.initThisClass());

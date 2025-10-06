@@ -216,7 +216,11 @@ Object.defineSlot(Array.prototype, "shallowEquals",
     }
 );
 
-window.ProtoClass = Base;
+if (typeof window !== "undefined") {
+    window.ProtoClass = Base;
+} else {
+    getGlobalThis().ProtoClass = Base;
+}
 
 /*
     // --- destroy ---

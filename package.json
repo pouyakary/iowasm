@@ -1,0 +1,16 @@
+{
+  "name": "iowasm",
+  "version": "1.0.0",
+  "description": "Io language WebAssembly REPL for Node.js",
+  "type": "module",
+  "bin": {
+    "iowasm": "./bin/iowasm.js"
+  },
+  "scripts": {
+    "repl": "node ./repl/node-repl.mjs"
+  },
+  "files": [
+    "bin/",
+    "repl/"
+  ]
+}
